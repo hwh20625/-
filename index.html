@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cybernetic Chemistry Lab - Interactive 2D double-canvas simulation of the iron oxidation (rusting) process showing macro nail surface rust and micro molecular dynamics.">
+    <title>Cybernetic Chemistry Lab: Iron Oxidation Simulator</title>
+    <!-- Google Fonts for premium futuristic tech style -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Orbitron:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="stars-bg"></div>
+    <div class="grid-overlay"></div>
+    
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="neon-indicator active"></div>
+                <div class="title-group">
+                    <h1>CYBERNETIC CHEM-LAB</h1>
+                    <p class="subtitle">PROJECT: FERRUM OXIDATION SIMULATOR v1.0</p>
+                </div>
+            </div>
+            
+            <div class="system-status-bar">
+                <div class="status-item">
+                    <span class="status-label">SYSTEM</span>
+                    <span class="status-val neon-cyan" id="system-status">ONLINE</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">TIME ELAPSED</span>
+                    <span class="status-val" id="time-val">0.0 Days</span>
+                </div>
+                <div class="status-item completion-progress">
+                    <span class="status-label">OXIDATION RATE</span>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="oxidation-progress-bar" style="width: 0%"></div>
+                    </div>
+                    <span class="status-val neon-orange" id="oxidation-rate-text">0.0%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-body">
+            <!-- LEFT PANEL: CONTROLS & INFO -->
+            <section class="panel-left">
+                <!-- CONTROLS PANEL -->
+                <div class="panel glass-panel controls-panel">
+                    <div class="panel-header">
+                        <h2><span class="icon">⚡</span>ENVIRONMENT CONTROL</h2>
+                        <span class="tech-id">CTRL_SYS_01</span>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label-row">
+                            <span class="control-title">HUMIDITY (습도)</span>
+                            <span class="control-val neon-cyan" id="humidity-val">50%</span>
+                        </div>
+                        <input type="range" id="humidity-slider" class="neo-slider" min="0" max="100" value="50">
+                        <div class="slider-ticks">
+                            <span>DRY</span>
+                            <span>NORMAL</span>
+                            <span>SATURATED</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label-row">
+                            <span class="control-title">ELECTROLYTE (전해질 - 소금물)</span>
+                            <span class="control-status neon-cyan" id="salt-status">DISABLED</span>
+                        </div>
+                        <div class="toggle-container">
+                            <label class="switch">
+                                <input type="checkbox" id="salt-toggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-desc">속도 촉진 (Na⁺, Cl⁻ 이온 첨가)</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group border-top">
+                        <div class="control-label-row">
+                            <span class="control-title">TIME SPEED (시뮬레이션 속도)</span>
+                            <span class="control-val" id="speed-val">10x Days/s</span>
+                        </div>
+                        <input type="range" id="speed-slider" class="neo-slider" min="1" max="50" value="10">
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="btn-play" class="btn btn-primary">
+                            <svg class="btn-icon" viewBox="0 0 24 24"><path id="play-icon-path" d="M8 5v14l11-7z"/></svg>
+                            <span id="play-text">START SIMULATION</span>
+                        </button>
+                        <button id="btn-reset" class="btn btn-secondary">
+                            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                            RESET
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CHEMICAL EQUATION PANEL -->
+                <div class="panel glass-panel chemical-panel">
+                    <div class="panel-header">
+                        <h2><span class="icon">🔬</span>CHEMICAL EQUATIONS</h2>
+                        <span class="tech-id">CHEM_EQN_02</span>
+                    </div>
+                    
+                    <div class="equation-container">
+                        <div class="reaction-step" id="step-anode">
+                            <div class="step-title">산화 반응 (Anode, 산화 전극)</div>
+                            <div class="formula">
+                                <span class="react-chem highlight-fe">Fe</span> 
+                                <span class="react-arrow">→</span> 
+                                <span class="react-chem">Fe²⁺</span> + 
+                                <span class="react-chem highlight-electron">2e⁻</span>
+                            </div>
+                            <div class="step-desc">철 원자가 전자를 잃고 철 이온으로 산화되어 빠져나갑니다.</div>
+                        </div>
+
+                        <div class="reaction-step" id="step-cathode">
+                            <div class="step-title">환원 반응 (Cathode, 환원 전극)</div>
+                            <div class="formula">
+                                <span class="react-chem highlight-o2">O₂</span> + 
+                                <span class="react-chem highlight-h2o" id="chem-h2o">2H₂O</span> + 
+                                <span class="react-chem highlight-electron">4e⁻</span> 
+                                <span class="react-arrow">→</span> 
+                                <span class="react-chem">4OH⁻</span>
+                            </div>
+                            <div class="step-desc" id="h2o-warning-text">수분과 산소가 철이 방출한 전자를 받아 수산화 이온(OH⁻)을 형성합니다.</div>
+                        </div>
+
+                        <div class="reaction-step" id="step-rust">
+                            <div class="step-title">수화 산화철 형성 (Rust, 녹)</div>
+                            <div class="formula">
+                                <span class="react-chem">Fe²⁺</span> + 
+                                <span class="react-chem">2OH⁻</span> 
+                                <span class="react-arrow">→</span> 
+                                <span class="react-chem">Fe(OH)₂</span> 
+                                <span class="react-arrow">···</span> 
+                                <span class="react-chem highlight-rust">Fe₂O₃·nH₂O</span>
+                            </div>
+                            <div class="step-desc">철 이온과 수산화 이온이 결합하고, 추가 산화되어 최종적으로 붉은 녹이 됩니다.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: DUAL VISUALIZATION -->
+            <section class="panel-right">
+                <!-- MACRO VIEW PANEL -->
+                <div class="panel glass-panel visual-panel" id="macro-panel">
+                    <div class="panel-header">
+                        <h2><span class="icon">🔍</span>MACRO VIEW : SURFACE CORROSION</h2>
+                        <div class="badge neon-orange">IRON NAIL</div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="macro-canvas"></canvas>
+                        <div class="macro-hud">
+                            <div class="hud-item" id="hud-water-droplet">
+                                <span class="label">수분 맺힘:</span>
+                                <span class="value neon-cyan" id="hud-water-status">적정</span>
+                            </div>
+                            <div class="hud-item" id="hud-rust-level">
+                                <span class="label">표면 녹 두께:</span>
+                                <span class="value neon-orange" id="hud-rust-status">0.0mm</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MICRO VIEW PANEL -->
+                <div class="panel glass-panel visual-panel" id="micro-panel">
+                    <div class="panel-header">
+                        <h2><span class="icon">⚛️</span>MICRO VIEW : MOLECULAR DYNAMICS</h2>
+                        <div class="badge neon-cyan">ATOMIC LATTICE</div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="micro-canvas"></canvas>
+                        
+                        <!-- Molecular Legend Overlay -->
+                        <div class="micro-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot fe-dot"></span>
+                                <span class="legend-text">Fe (철 원자)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot h2o-dot"></span>
+                                <span class="legend-text">H₂O (물 분자)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot o2-dot"></span>
+                                <span class="legend-text">O₂ (산소 분자)</span>
+                            </div>
+                            <div class="legend-item electrolyte-legend-item hide">
+                                <span class="legend-dot ion-dot"></span>
+                                <span class="legend-text">Na⁺/Cl⁻ (이온)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot rust-dot"></span>
+                                <span class="legend-text">Fe₂O₃·nH₂O (녹)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>© 2026 CYBERNETIC EDUCATION SYSTEMS. ALL DATA SYNCHRONIZED. DESIGNED FOR PREMIUM CHEMICAL WEB INTERACTION.</p>
+        </footer>
+    </div>
+
+    <!-- Script File -->
+    <script src="simulation.js"></script>
+</body>
+</html>
